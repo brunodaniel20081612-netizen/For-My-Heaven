@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Ti 💜</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --deep:    #2d1b4e;
+    --mid:     #5b2d8e;
+    --soft:    #9b59b6;
+    --lilac:   #c39bd3;
+    --pale:    #f3e8ff;
+    --accent:  #e8d5f5;
+    --white:   #fdfaff;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 40%, #4a2070 100%);
+    font-family: 'Lato', sans-serif;
+    color: var(--pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── SVG floral corners ── */
+  .corner { position: fixed; pointer-events: none; z-index: 0; }
+  .corner.tl { top: 0; left: 0; }
+  .corner.tr { top: 0; right: 0; transform: scaleX(-1); }
+  .corner.bl { bottom: 0; left: 0; transform: scaleY(-1); }
+  .corner.br { bottom: 0; right: 0; transform: scale(-1); }
+
+  /* ── Card ── */
+  .card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(195,155,211,0.25);
+    border-radius: 28px;
+    padding: 52px 48px;
+    max-width: 560px;
+    width: 92%;
+    margin: 80px auto;
+    box-shadow: 0 8px 60px rgba(91,45,142,0.45);
+    text-align: center;
+  }
+
+  /* ── Progress dots ── */
+  .dots { display: flex; justify-content: center; gap: 10px; margin-bottom: 36px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(195,155,211,0.25);
+    transition: background .4s, transform .4s;
+  }
+  .dot.active { background: var(--lilac); transform: scale(1.3); }
+  .dot.done   { background: var(--soft); }
+
+  /* ── Question ── */
+  .question-label {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: var(--lilac);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+
+  /* ── Options ── */
+  .options { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+  .option-btn {
+    background: rgba(195,155,211,0.10);
+    border: 1.5px solid rgba(195,155,211,0.30);
+    border-radius: 14px;
+    padding: 14px 20px;
+    color: var(--pale);
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 300;
+    cursor: pointer;
+    transition: background .25s, border-color .25s, transform .18s;
+    text-align: left;
+  }
+  .option-btn:hover {
+    background: rgba(155,89,182,0.28);
+    border-color: var(--lilac);
+    transform: translateX(5px);
+  }
+  .option-btn.selected {
+    background: rgba(155,89,182,0.45);
+    border-color: var(--soft);
+    color: var(--white);
+  }
+
+  /* ── Feedback text ── */
+  .feedback {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--lilac);
+    line-height: 1.6;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height .6s ease, opacity .5s ease, margin .4s ease;
+    margin-bottom: 0;
+  }
+  .feedback.visible {
+    max-height: 200px;
+    opacity: 1;
+    margin-bottom: 28px;
+  }
+
+  /* ── Next button ── */
+  .next-btn {
+    display: none;
+    margin: 0 auto;
+    background: linear-gradient(135deg, var(--mid), var(--soft));
+    border: none;
+    border-radius: 50px;
+    padding: 14px 40px;
+    color: var(--white);
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 24px rgba(91,45,142,0.5);
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(91,45,142,0.65); }
+  .next-btn.show { display: inline-block; }
+
+  /* ── Final screen ── */
+  .final { display: none; }
+  .final.show { display: block; }
+  .final-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.4rem;
+    color: var(--lilac);
+    margin-bottom: 20px;
+  }
+  .final-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--accent);
+  }
+  .hearts { font-size: 2rem; margin-top: 24px; letter-spacing: 8px; }
+
+  /* ── Image slot ── */
+  .img-slot {
+    width: 100%; max-height: 200px; object-fit: cover;
+    border-radius: 16px; margin-bottom: 24px;
+    display: none;
+    border: 1px solid rgba(195,155,211,0.3);
+  }
+  .img-slot.show { display: block; }
+
+  /* ── Entrance animation ── */
+  .quiz-step { animation: fadeUp .5s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 36px 24px; }
+    .question-text { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Floral corners (SVG inline) ── -->
+<svg class="corner tl" width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- liana -->
+  <path d="M10 200 Q30 160 20 120 Q10 80 40 50 Q60 30 50 10" stroke="#7b3fa0" stroke-width="2.5" fill="none" opacity=".7"/>
+  <path d="M30 180 Q55 150 45 110 Q35 70 65 45" stroke="#9b5cc4" stroke-width="1.5" fill="none" opacity=".5"/>
+  <!-- hojas -->
+  <ellipse cx="52" cy="38" rx="10" ry="5" fill="#6d2fa0" opacity=".6" transform="rotate(-30 52 38)"/>
+  <ellipse cx="68" cy="48" rx="8" ry="4" fill="#8b4bc4" opacity=".5" transform="rotate(20 68 48)"/>
+  <ellipse cx="22" cy="95" rx="9" ry="4" fill="#6d2fa0" opacity=".5" transform="rotate(-50 22 95)"/>
+  <!-- tulipán 1 -->
+  <path d="M80 70 Q75 50 80 35 Q85 50 80 70Z" fill="#b06ecf" opacity=".8"/>
+  <path d="M80 70 Q70 52 72 36 Q80 48 80 70Z" fill="#9a50bc" opacity=".7"/>
+  <path d="M80 70 Q90 52 88 36 Q80 48 80 70Z" fill="#c480e0" opacity=".7"/>
+  <rect x="78" y="70" width="4" height="22" rx="2" fill="#5b2d8e" opacity=".7"/>
+  <!-- gerbera 1 -->
+  <g transform="translate(40,130)">
+    <circle cx="0" cy="0" r="9" fill="#7b3fa0" opacity=".85"/>
+    <circle cx="0" cy="0" r="5" fill="#3d1a6e" opacity=".9"/>
+    <g opacity=".75">
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#c480e0" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#9a50bc" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#c480e0" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(315)"/>
+    </g>
+  </g>
+  <!-- tulipán 2 pequeño -->
+  <path d="M15 150 Q12 136 15 126 Q18 136 15 150Z" fill="#c39bd3" opacity=".7"/>
+  <path d="M15 150 Q8 137 9 127 Q15 136 15 150Z" fill="#a870c8" opacity=".6"/>
+  <path d="M15 150 Q22 137 21 127 Q15 136 15 150Z" fill="#d4aee8" opacity=".6"/>
+  <rect x="13" y="150" width="4" height="16" rx="2" fill="#5b2d8e" opacity=".6"/>
+  <!-- florecita pequeña -->
+  <g transform="translate(60,160)">
+    <circle cx="0" cy="0" r="5" fill="#3d1a6e" opacity=".9"/>
+    <g opacity=".7">
+      <ellipse cx="0" cy="-9" rx="3" ry="5" fill="#c39bd3" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-9" rx="3" ry="5" fill="#d4aee8" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-9" rx="3" ry="5" fill="#c39bd3" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-9" rx="3" ry="5" fill="#d4aee8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-9" rx="3" ry="5" fill="#c39bd3" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-9" rx="3" ry="5" fill="#d4aee8" transform="rotate(300)"/>
+    </g>
+  </g>
+</svg>
+
+<svg class="corner tr" width="220" height="220" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 200 Q30 160 20 120 Q10 80 40 50 Q60 30 50 10" stroke="#7b3fa0" stroke-width="2.5" fill="none" opacity=".7"/>
+  <path d="M30 180 Q55 150 45 110 Q35 70 65 45" stroke="#9b5cc4" stroke-width="1.5" fill="none" opacity=".5"/>
+  <ellipse cx="52" cy="38" rx="10" ry="5" fill="#6d2fa0" opacity=".6" transform="rotate(-30 52 38)"/>
+  <ellipse cx="22" cy="95" rx="9" ry="4" fill="#6d2fa0" opacity=".5" transform="rotate(-50 22 95)"/>
+  <path d="M80 70 Q75 50 80 35 Q85 50 80 70Z" fill="#b06ecf" opacity=".8"/>
+  <path d="M80 70 Q70 52 72 36 Q80 48 80 70Z" fill="#9a50bc" opacity=".7"/>
+  <path d="M80 70 Q90 52 88 36 Q80 48 80 70Z" fill="#c480e0" opacity=".7"/>
+  <rect x="78" y="70" width="4" height="22" rx="2" fill="#5b2d8e" opacity=".7"/>
+  <g transform="translate(40,130)">
+    <circle cx="0" cy="0" r="9" fill="#7b3fa0" opacity=".85"/>
+    <circle cx="0" cy="0" r="5" fill="#3d1a6e" opacity=".9"/>
+    <g opacity=".75">
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#c480e0" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#9a50bc" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#c480e0" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-15" rx="4" ry="7" fill="#b06ecf" transform="rotate(315)"/>
+    </g>
+  </g>
+  <path d="M15 150 Q12 136 15 126 Q18 136 15 150Z" fill="#c39bd3" opacity=".7"/>
+  <path d="M15 150 Q8 137 9 127 Q15 136 15 150Z" fill="#a870c8" opacity=".6"/>
+  <path d="M15 150 Q22 137 21 127 Q15 136 15 150Z" fill="#d4aee8" opacity=".6"/>
+  <rect x="13" y="150" width="4" height="16" rx="2" fill="#5b2d8e" opacity=".6"/>
+</svg>
+
+<svg class="corner bl" width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 10 Q25 50 15 90 Q5 130 35 160" stroke="#7b3fa0" stroke-width="2" fill="none" opacity=".6"/>
+  <g transform="translate(50,50)">
+    <circle cx="0" cy="0" r="8" fill="#7b3fa0" opacity=".8"/>
+    <circle cx="0" cy="0" r="4" fill="#3d1a6e"/>
+    <g opacity=".7">
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#b06ecf" transform="rotate(51.4)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(102.8)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#b06ecf" transform="rotate(154.2)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(205.6)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#b06ecf" transform="rotate(257)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(308.4)"/>
+    </g>
+  </g>
+  <ellipse cx="28" cy="130" rx="8" ry="4" fill="#6d2fa0" opacity=".5" transform="rotate(40 28 130)"/>
+</svg>
+
+<svg class="corner br" width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 10 Q25 50 15 90 Q5 130 35 160" stroke="#7b3fa0" stroke-width="2" fill="none" opacity=".6"/>
+  <g transform="translate(50,50)">
+    <circle cx="0" cy="0" r="8" fill="#7b3fa0" opacity=".8"/>
+    <circle cx="0" cy="0" r="4" fill="#3d1a6e"/>
+    <g opacity=".7">
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#b06ecf" transform="rotate(51.4)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(102.8)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#b06ecf" transform="rotate(154.2)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(205.6)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#b06ecf" transform="rotate(257)"/>
+      <ellipse cx="0" cy="-13" rx="3.5" ry="6" fill="#c39bd3" transform="rotate(308.4)"/>
+    </g>
+  </g>
+  <ellipse cx="28" cy="130" rx="8" ry="4" fill="#6d2fa0" opacity=".5" transform="rotate(40 28 130)"/>
+</svg>
+
+<!-- ── Card ── -->
+<div class="card">
+
+  <!-- Quiz -->
+  <div id="quiz">
+    <div class="dots" id="dots"></div>
+
+    <div id="step" class="quiz-step">
+      <img id="q-img" class="img-slot" src="" alt="">
+
+      <div class="question-text" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="feedback" id="q-feedback"></div>
+      <button class="next-btn" id="next-btn">Siguiente ✨</button>
+    </div>
+  </div>
+
+  <!-- Final -->
+  <div class="final" id="final">
+    <div class="final-title" id="final-title">💜</div>
+    <div class="final-text" id="final-text"></div>
+    <div class="hearts">💜🌸💜🌸💜</div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  CONTENIDO — edita aquí las preguntas
+// ════════════════════════════════════════════
+const questions = [
+  {
+    text: "¿Sabes qué día es hoy?",
+    image: "",
+    options: [
+      { label: "Jueves", feedback: "Ah sip es jueves, pero no quieres responder otra cosita? 👀" },
+      { label: "25 de junio", feedback: "Exactoo 25 de junio pero segura que no se te pasa nada por alto? 🥺" },
+      { label: "Hoy cumplen 7 meses, la mejor pareja que existe y existirá 😼", feedback: "Así es mi amor!! Hoy exactamente hoyyy cumplimos 7 mesesotes juntos y no sabes lo feliz que me hace saber eso ^^ ❤️" },
+    ]
+  },
+  {
+    text: "¿A cuánto equivale una hora en el planeta de Miller, aquí en la Tierra? 👀",
+    image: "",
+    options: [
+      { label: "3 millones", feedback: "Noup, lo que son 3 millones es lo que yo te amo mi cielo ^^ 💜" },
+      { label: "7 años", feedback: "BIENN 🎉 Bueno espero que Google haya quedado fuera de esto, y así como el planeta cerca del agujero negro hace que el tiempo se vuelva loco, mi tiempo pierde toda lógica a tu lado, parece congelarse y a la vez correr a la velocidad de la luz. 🌌" },
+      { label: "61 días", feedback: "No mi amor, eso es lo que dura un segundo, pero bueno suerte intentando para la próxima ^^ 😄" },
+    ]
+  },
+  {
+    text: "¿Cuál fue el primer abrazo que nos dimos?",
+    image: "",
+    options: [
+      { label: "Fue al saludarnos un día que teníamos clase", feedback: "Uhh bueno te toca intentar again :p" },
+      { label: "Fue un 25/11/25 después de darte un ramito :p", feedback: "CASII, nah ni casi pero tranqui seguro no marcaste esta opción 😏" },
+      { label: "Fue el 14 de noviembre 👀", feedback: "¡Así es! Fue ese día, en el que te regalé una coronita y se dieron nuestros primeros 3 abrazos ^^ y efectivamente ahí acabé de descubrir dónde me quería quedar eternamente. 👑💜" },
+    ]
+  },
+  {
+    text: "Y por último... ¿me darías un abrazo muy fuerte cuando me veas? 🥺",
+    image: "",
+    options: [
+      { label: "Sí 💜", feedback: "Sabía que dirías que sí :D 💜" },
+      { label: "No (da un salto mortal hacia atrás)", feedback: "Espero sentado el video 🙂" },
+    ]
+  }
+];
+
+const finalContent = {
+  title: "💜 Felices 7 meses 💜",
+  text: `Mi amor, hoy cumplimos 7 meses y realmente amo cada momento a tu lado. Hasta el momento todo está saliendo bien, y no me preocupa para nada que algo en un futuro pueda llegar a causar problemas, yo sé que todo se puede conversar y solucionar, pero ahora el saber que estamos construyendo algo tan fuerte que nadie ni nada podrá derrumbar me hace demasiado feliz.\n\nFeli de saber que puedo ser vulnerable contigo y también feli porque no me siento presionado a nada, es difícil de explicar pero creo que se entiende cuando digo que estar contigo no solamente es lindo sino también se siente como volar, me das alas y eso es algo que no hallas en una persona fácilmente. Me das fuerza para seguir aunque vea que todo no me sale como quiero, pero al final del día sé que mi chica estará ahí para decir que todo está bien y que yo puedo ^^\n\nTe amo Estrella, en serio te AMO como no te imaginas, con todo mi corazón, con todo mi cuerpo, con toda mi alma y con todas mis fuerzas.\n\n¡FELICES 7 MESES MI REINA! 💗💗💗👑`
+};
+// ════════════════════════════════════════════
+
+let current = 0;
+let answered = false;
+
+const dotsEl    = document.getElementById('dots');
+const stepEl    = document.getElementById('step');
+const qImg      = document.getElementById('q-img');
+
+const qText     = document.getElementById('q-text');
+const qOptions  = document.getElementById('q-options');
+const qFeedback = document.getElementById('q-feedback');
+const nextBtn   = document.getElementById('next-btn');
+const quizEl    = document.getElementById('quiz');
+const finalEl   = document.getElementById('final');
+
+function buildDots() {
+  dotsEl.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === current ? ' active' : i < current ? ' done' : '');
+    dotsEl.appendChild(d);
+  });
+}
+
+function loadQuestion(idx) {
+  answered = false;
+  const q = questions[idx];
+
+  // animate
+  stepEl.style.animation = 'none';
+  void stepEl.offsetWidth;
+  stepEl.style.animation = 'fadeUp .5s ease both';
+
+  // label removed
+  qText.textContent  = q.text;
+
+  if (q.image) {
+    qImg.src = q.image;
+    qImg.classList.add('show');
+  } else {
+    qImg.classList.remove('show');
+  }
+
+  qOptions.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className   = 'option-btn';
+    btn.textContent = opt.label;
+    btn.onclick     = () => selectOption(btn, opt.feedback);
+    qOptions.appendChild(btn);
+  });
+
+  qFeedback.textContent = '';
+  qFeedback.classList.remove('visible');
+  nextBtn.classList.remove('show');
+  buildDots();
+}
+
+function selectOption(btn, feedback) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  qFeedback.textContent = feedback;
+  qFeedback.classList.add('visible');
+
+  answered = true;
+  const isLast = current === questions.length - 1;
+  nextBtn.textContent = isLast ? 'Ver mensaje final 💜' : 'Siguiente ✨';
+  nextBtn.classList.add('show');
+}
+
+nextBtn.onclick = () => {
+  if (current < questions.length - 1) {
+    current++;
+    loadQuestion(current);
+  } else {
+    showFinal();
+  }
+};
+
+function showFinal() {
+  quizEl.style.display = 'none';
+  finalEl.classList.add('show');
+  document.getElementById('final-title').textContent = finalContent.title;
+  document.getElementById('final-text').innerHTML =
+    finalContent.text.replace(/\n/g, '<br>');
+}
+
+// init
+loadQuestion(0);
+</script>
+</body>
+</html>
